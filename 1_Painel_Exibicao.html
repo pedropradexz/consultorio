@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel de Chamada - Consultório</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+  body { background-color: #0b192c; color: #ffffff; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+  header { background-color: #1e3e62; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 4px solid #00a8cc; }
+  header h1 { font-size: 2rem; letter-spacing: 1px; display: flex; align-items: center; gap: 12px; }
+  #relogio { font-size: 1.8rem; font-weight: bold; color: #a3d8f4; }
+  
+  #banner-som { background-color: #ff6500; color: white; text-align: center; padding: 12px; font-weight: bold; font-size: 1.2rem; cursor: pointer; display: block; }
+  #banner-som:hover { background-color: #e05800; }
+
+  main { flex: 1; display: grid; grid-template-columns: 2fr 1fr; gap: 25px; padding: 25px; }
+  
+  .chamada-atual { background: linear-gradient(145deg, #132a46, #1b3a5e); border-radius: 20px; padding: 30px; display: flex; flex-direction: column; justify-content: space-between; border: 3px solid #00a8cc; box-shadow: 0 10px 30px rgba(0,0,0,0.5); transition: all 0.3s ease; }
+  .piscar { animation: alertaChamada 0.8s ease-in-out 3; }
+  @keyframes alertaChamada {
+    0%, 100% { border-color: #00a8cc; transform: scale(1); }
+    50% { border-color: #ffdd00; background: #244c7a; transform: scale(1.01); }
+  }
+
+  .topo-chamada { display: flex; justify-content: space-between; align-items: center; }
+  .label-destaque { font-size: 1.4rem; text-transform: uppercase; color: #a3d8f4; letter-spacing: 2px; }
+  .badge-urgencia { padding: 8px 20px; border-radius: 50px; font-weight: bold; font-size: 1.2rem; text-transform: uppercase; }
+  
+  .senha-box { text-align: center; margin: 10px 0; }
+  .senha-valor { font-size: 6.5rem; font-weight: 900; color: #ffdd00; line-height: 1; text-shadow: 2px 4px 10px rgba(0,0,0,0.4); }
+  
+  .paciente-box { text-align: center; background: rgba(0,0,0,0.25); padding: 20px; border-radius: 15px; }
+  .paciente-nome { font-size: 3.2rem; font-weight: bold; color: #ffffff; word-wrap: break-word; }
+  
+  .detalhes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px; }
+  .card-info { background: #0f233c; padding: 20px; border-radius: 15px; text-align: center; border: 1px solid #2b5482; }
+  .card-info span { display: block; font-size: 1.2rem; color: #a3d8f4; margin-bottom: 5px; text-transform: uppercase; }
+  .card-info strong { font-size: 2.3rem; color: #4deeea; }
+
+  .historico-painel { background-color: #132a46; border-radius: 20px; padding: 25px; display: flex; flex-direction: column; border: 2px solid #2b5482; }
+  .historico-painel h2 { font-size: 1.6rem; color: #a3d8f4; border-bottom: 2px solid #2b5482; padding-bottom: 12px; margin-bottom: 15px; text-align: center; }
+  .lista-historico { list-style: none; display: flex; flex-direction: column; gap: 15px; overflow-y: auto; }
+  .item-historico { background: #0f233c; padding: 15px; border-radius: 12px; border-left: 6px solid #00a8cc; display: flex; justify-content: space-between; align-items: center; }
+  .item-historico .hist-nome { font-size: 1.3rem; font-weight: bold; }
+  .item-historico .hist-sub { font-size: 1rem; color: #a3d8f4; }
+  .item-historico .hist-senha { font-size: 1.5rem; font-weight: bold; color: #ffdd00; }
+
+  /* Cores Protocolo Manchester */
+  .urg-emergencia { background-color: #d90429; color: white; }
+  .urg-muito-urgente { background-color: #f77f00; color: white; }
+  .urg-urgente { background-color: #fcbf49; color: #111; }
+  .urg-pouco-urgente { background-color: #2b9348; color: white; }
+  .urg-nao-urgente { background-color: #0077b6; color: white; }
+</style>
+</head>
+<body>
+
+<div id="banner-som" onclick="ativarSom()">
+  🔊 CLIQUE AQUI UMA VEZ PARA ATIVAR O SOM E A VOZ DA CHAMADA!
+</div>
+
+<header>
+  <h1>🏥 HOSPITAL & CONSULTÓRIO MÉDICO</h1>
+  <div id="relogio">00:00:00</div>
+</header>
+
+<main>
+  <section class="chamada-atual" id="card-principal">
+    <div class="topo-chamada">
+      <span class="label-destaque">Senha Atual</span>
+      <span class="badge-urgencia urg-nao-urgente" id="display-urgencia">Aguardando</span>
+    </div>
+
+    <div class="senha-box">
+      <div class="senha-valor" id="display-senha">---</div>
+    </div>
+
+    <div class="paciente-box">
+      <div class="label-destaque" style="font-size: 1rem; margin-bottom: 5px;">Paciente</div>
+      <div class="paciente-nome" id="display-nome">Aguardando Chamada...</div>
+    </div>
+
+    <div class="detalhes-grid">
+      <div class="card-info">
+        <span>Dirija-se à</span>
+        <strong id="display-sala">---</strong>
+      </div>
+      <div class="card-info">
+        <span>Médico(a)</span>
+        <strong id="display-medico">---</strong>
+      </div>
+    </div>
+  </section>
+
+  <aside class="historico-painel">
+    <h2>📋 Últimas Chamadas</h2>
+    <ul class="lista-historico" id="lista-historico">
+      <li style="text-align:center; color:#7a9cc6; margin-top:20px;">Nenhum paciente chamado ainda.</li>
+    </ul>
+  </aside>
+</main>
+
+<script>
+  let somAtivado = false;
+  let ultimoIdChamado = null;
+
+  function ativarSom() {
+    somAtivado = true;
+    const banner = document.getElementById('banner-som');
+    banner.style.backgroundColor = '#2b9348';
+    banner.innerText = '✅ SOM ATIVADO! Aguardando o médico chamar...';
+    setTimeout(() => { banner.style.display = 'none'; }, 2500);
+    
+    // Teste silencioso para destravar áudio no navegador
+    const synth = window.speechSynthesis;
+    const utter = new SpeechSynthesisUtterance('');
+    synth.speak(utter);
+  }
+
+  function atualizarRelogio() {
+    const agora = new Date();
+    document.getElementById('relogio').innerText = agora.toLocaleTimeString('pt-BR');
+  }
+  setInterval(atualizarRelogio, 1000);
+  atualizarRelogio();
+
+  function tocarCampainha() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc1 = ctx.createOscillator();
+      const gain1 = ctx.createGain();
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(659.25, ctx.currentTime); // Mi
+      gain1.gain.setValueAtTime(0.3, ctx.currentTime);
+      gain1.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.5);
+      osc1.connect(gain1);
+      gain1.connect(ctx.destination);
+      osc1.start();
+      osc1.stop(ctx.currentTime + 0.5);
+
+      setTimeout(() => {
+        const osc2 = ctx.createOscillator();
+        const gain2 = ctx.createGain();
+        osc2.type = 'sine';
+        osc2.frequency.setValueAtTime(523.25, ctx.currentTime); // Dó
+        gain2.gain.setValueAtTime(0.3, ctx.currentTime);
+        gain2.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.8);
+        osc2.connect(gain2);
+        gain2.connect(ctx.destination);
+        osc2.start();
+        osc2.stop(ctx.currentTime + 0.8);
+      }, 350);
+    } catch (e) { console.log(e); }
+  }
+
+  function falarChamada(dados) {
+    if (!('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+
+    tocarCampainha();
+
+    setTimeout(() => {
+      const texto = `Senha ${dados.senha}. Paciente ${dados.nome}, comparecer à ${dados.sala}, para atendimento com ${dados.medico}.`;
+      const fala = new SpeechSynthesisUtterance(texto);
+      fala.lang = 'pt-BR';
+      fala.rate = 0.95;
+      fala.pitch = 1.0;
+
+      const vozes = window.speechSynthesis.getVoices();
+      const vozPT = vozes.find(v => v.lang.includes('pt-BR')) || vozes.find(v => v.lang.includes('pt'));
+      if (vozPT) fala.voice = vozPT;
+
+      window.speechSynthesis.speak(fala);
+    }, 900);
+  }
+
+  function getClasseUrgencia(nivel) {
+    const mapa = {
+      'Emergência': 'urg-emergencia',
+      'Muito Urgente': 'urg-muito-urgente',
+      'Urgente': 'urg-urgente',
+      'Pouco Urgente': 'urg-pouco-urgente',
+      'Não Urgente': 'urg-nao-urgente'
+    };
+    return mapa[nivel] || 'urg-nao-urgente';
+  }
+
+  function atualizarTela(chamada, historico) {
+    if (!chamada) return;
+
+    document.getElementById('display-senha').innerText = chamada.senha;
+    document.getElementById('display-nome').innerText = chamada.nome;
+    document.getElementById('display-sala').innerText = chamada.sala;
+    document.getElementById('display-medico').innerText = chamada.medico;
+
+    const badge = document.getElementById('display-urgencia');
+    badge.innerText = chamada.urgencia;
+    badge.className = 'badge-urgencia ' + getClasseUrgencia(chamada.urgencia);
+
+    const card = document.getElementById('card-principal');
+    card.classList.remove('piscar');
+    void card.offsetWidth; // força reinício da animação
+    card.classList.add('piscar');
+
+    if (historico && historico.length > 0) {
+      const ul = document.getElementById('lista-historico');
+      ul.innerHTML = '';
+      historico.slice(0, 5).forEach(item => {
+        const li = document.createElement('li');
+        li.className = 'item-historico';
+        li.innerHTML = `
+          <div>
+            <div class="hist-nome">${item.nome}</div>
+            <div class="hist-sub">${item.sala} • ${item.medico}</div>
+          </div>
+          <div class="hist-senha">${item.senha}</div>
+        `;
+        ul.appendChild(li);
+      });
+    }
+
+    if (chamada.chamadaId !== ultimoIdChamado) {
+      ultimoIdChamado = chamada.chamadaId;
+      falarChamada(chamada);
+    }
+  }
+
+  // Escuta mudanças via localStorage (funciona entre abas/janelas no mesmo navegador)
+  window.addEventListener('storage', (event) => {
+    if (event.key === 'consultorio_chamada_atual') {
+      const chamada = JSON.parse(localStorage.getItem('consultorio_chamada_atual'));
+      const historico = JSON.parse(localStorage.getItem('consultorio_historico') || '[]');
+      atualizarTela(chamada, historico);
+    }
+  });
+
+  // Fallback de verificação contínua a cada 1 segundo
+  setInterval(() => {
+    const raw = localStorage.getItem('consultorio_chamada_atual');
+    if (raw) {
+      const chamada = JSON.parse(raw);
+      if (chamada.chamadaId !== ultimoIdChamado) {
+        const historico = JSON.parse(localStorage.getItem('consultorio_historico') || '[]');
+        atualizarTela(chamada, historico);
+      }
+    }
+  }, 1000);
+
+  // Carregar vozes previamente
+  window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
+</script>
+</body>
+</html>
